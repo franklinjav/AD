@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/sql/type_inserts.sql">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/sql/type_inserts.sql" />
+              <option name="originalContent" value="&#10;" />
+              <option name="updatedContent" value="INSERT INTO type (id, name, description) VALUES (1, 'Noticia', 'Artículo de noticias');&#10;INSERT INTO type (id, name, description) VALUES (2, 'Opinión', 'Artículo de opinión');&#10;INSERT INTO type (id, name, description) VALUES (3, 'Entrevista', 'Artículo de entrevista');&#10;-- ...puedes agregar más tipos si lo necesitas..." />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/NewspaperRepository.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/dao/NewspaperRepository.java" />
+              <option name="updatedContent" value="package newspapercrud.dao;&#10;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import java.util.List;&#10;&#10;public interface NewspaperRepository {&#10;    List&lt;NewspaperEntity&gt; getAll();&#10;    NewspaperEntity getById(Long id);&#10;    void add(NewspaperEntity newspaper);&#10;    void update(NewspaperEntity newspaper);&#10;    void delete(Long id);&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/basic/BasicNewspaperRepository.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/dao/basic/BasicNewspaperRepository.java" />
+              <option name="updatedContent" value="package newspapercrud.dao.basic;&#10;&#10;import newspapercrud.dao.NewspaperRepository;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import java.util.ArrayList;&#10;import java.util.List;&#10;&#10;public class BasicNewspaperRepository implements NewspaperRepository {&#10;    private final List&lt;NewspaperEntity&gt; newspapers = new ArrayList&lt;&gt;();&#10;&#10;    @Override&#10;    public List&lt;NewspaperEntity&gt; getAll() {&#10;        return new ArrayList&lt;&gt;(newspapers);&#10;    }&#10;&#10;    @Override&#10;    public NewspaperEntity getById(Long id) {&#10;        return newspapers.stream().filter(n -&gt; n.getId().equals(id)).findFirst().orElse(null);&#10;    }&#10;&#10;    @Override&#10;    public void add(NewspaperEntity newspaper) {&#10;        newspapers.add(newspaper);&#10;    }&#10;&#10;    @Override&#10;    public void update(NewspaperEntity newspaper) {&#10;        delete(newspaper.getId());&#10;        add(newspaper);&#10;    }&#10;&#10;    @Override&#10;    public void delete(Long id) {&#10;        newspapers.removeIf(n -&gt; n.getId().equals(id));&#10;    }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/jdbc/JdbcNewspaperRepository.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/dao/jdbc/JdbcNewspaperRepository.java" />
+              <option name="updatedContent" value="package newspapercrud.dao.jdbc;&#10;&#10;import newspapercrud.dao.NewspaperRepository;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import newspapercrud.dao.jdbc.mappers.NewspaperMapper;&#10;import newspapercrud.dao.utilities.DbConnection;&#10;&#10;import java.sql.Connection;&#10;import java.sql.PreparedStatement;&#10;import java.sql.ResultSet;&#10;import java.util.ArrayList;&#10;import java.util.List;&#10;&#10;public class JdbcNewspaperRepository implements NewspaperRepository {&#10;    private final NewspaperMapper mapper = new NewspaperMapper();&#10;&#10;    @Override&#10;    public List&lt;NewspaperEntity&gt; getAll() {&#10;        List&lt;NewspaperEntity&gt; newspapers = new ArrayList&lt;&gt;();&#10;        try (Connection conn = DbConnection.getConnection();&#10;             PreparedStatement stmt = conn.prepareStatement(&quot;SELECT id, name, description FROM newspapers&quot;)) {&#10;            ResultSet rs = stmt.executeQuery();&#10;            while (rs.next()) {&#10;                newspapers.add(mapper.map(rs));&#10;            }&#10;        } catch (Exception e) {&#10;            e.printStackTrace();&#10;        }&#10;        return newspapers;&#10;    }&#10;&#10;    @Override&#10;    public NewspaperEntity getById(Long id) {&#10;        try (Connection conn = DbConnection.getConnection();&#10;             PreparedStatement stmt = conn.prepareStatement(&quot;SELECT id, name, description FROM newspapers WHERE id = ?&quot;)) {&#10;            stmt.setLong(1, id);&#10;            ResultSet rs = stmt.executeQuery();&#10;            if (rs.next()) {&#10;                return mapper.map(rs);&#10;            }&#10;        } catch (Exception e) {&#10;            e.printStackTrace();&#10;        }&#10;        return null;&#10;    }&#10;&#10;    @Override&#10;    public void add(NewspaperEntity newspaper) {&#10;        try (Connection conn = DbConnection.getConnection();&#10;             PreparedStatement stmt = conn.prepareStatement(&quot;INSERT INTO newspapers (name, description) VALUES (?, ?)&quot;);) {&#10;            stmt.setString(1, newspaper.getName());&#10;            stmt.setString(2, newspaper.getDescription());&#10;            stmt.executeUpdate();&#10;        } catch (Exception e) {&#10;            e.printStackTrace();&#10;        }&#10;    }&#10;&#10;    @Override&#10;    public void update(NewspaperEntity newspaper) {&#10;        try (Connection conn = DbConnection.getConnection();&#10;             PreparedStatement stmt = conn.prepareStatement(&quot;UPDATE newspapers SET name = ?, description = ? WHERE id = ?&quot;)) {&#10;            stmt.setString(1, newspaper.getName());&#10;            stmt.setString(2, newspaper.getDescription());&#10;            stmt.setLong(3, newspaper.getId());&#10;            stmt.executeUpdate();&#10;        } catch (Exception e) {&#10;            e.printStackTrace();&#10;        }&#10;    }&#10;&#10;    @Override&#10;    public void delete(Long id) {&#10;        try (Connection conn = DbConnection.getConnection();&#10;             PreparedStatement stmt = conn.prepareStatement(&quot;DELETE FROM newspapers WHERE id = ?&quot;)) {&#10;            stmt.setLong(1, id);&#10;            stmt.executeUpdate();&#10;        } catch (Exception e) {&#10;            e.printStackTrace();&#10;        }&#10;    }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/jdbc/mappers/NewspaperMapper.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/dao/jdbc/mappers/NewspaperMapper.java" />
+              <option name="updatedContent" value="package newspapercrud.dao.jdbc.mappers;&#10;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import java.sql.ResultSet;&#10;import java.sql.SQLException;&#10;&#10;public class NewspaperMapper {&#10;    public NewspaperEntity map(ResultSet rs) throws SQLException {&#10;        Long id = rs.getLong(&quot;id&quot;);&#10;        String name = rs.getString(&quot;name&quot;);&#10;        String description = rs.getString(&quot;description&quot;);&#10;        return new NewspaperEntity(id, name, description);&#10;    }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/model/NewspaperEntity.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/dao/model/NewspaperEntity.java" />
+              <option name="updatedContent" value="package newspapercrud.dao.model;&#10;&#10;public class NewspaperEntity {&#10;    private Long id;&#10;    private String name;&#10;    private String description;&#10;&#10;    public NewspaperEntity(Long id, String name, String description) {&#10;        this.id = id;&#10;        this.name = name;&#10;        this.description = description;&#10;    }&#10;&#10;    public Long getId() { return id; }&#10;    public String getName() { return name; }&#10;    public String getDescription() { return description; }&#10;&#10;    public void setId(Long id) { this.id = id; }&#10;    public void setName(String name) { this.name = name; }&#10;    public void setDescription(String description) { this.description = description; }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/domain/model/NewspaperDTO.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/domain/model/NewspaperDTO.java" />
+              <option name="updatedContent" value="package newspapercrud.domain.model;&#10;&#10;public class NewspaperDTO {&#10;    private Long id;&#10;    private String name;&#10;    private String description;&#10;&#10;    public NewspaperDTO(Long id, String name, String description) {&#10;        this.id = id;&#10;        this.name = name;&#10;        this.description = description;&#10;    }&#10;&#10;    public Long getId() { return id; }&#10;    public String getName() { return name; }&#10;    public String getDescription() { return description; }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/domain/service/NewspaperService.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/domain/service/NewspaperService.java" />
+              <option name="originalContent" value="package newspapercrud.domain.mapper;&#10;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import newspapercrud.domain.model.NewspaperDTO;&#10;&#10;public class NewspaperDtoMapper {&#10;    public NewspaperDTO toDto(NewspaperEntity entity) {&#10;        return new NewspaperDTO(entity.getId(), entity.getName(), entity.getDescription());&#10;    }&#10;}&#10;&#10;" />
+              <option name="updatedContent" value="package newspapercrud.domain.service;&#10;&#10;import jakarta.inject.Inject;&#10;import newspapercrud.dao.NewspaperRepository;&#10;import newspapercrud.dao.model.NewspaperEntity;&#10;import newspapercrud.domain.mapper.NewspaperDtoMapper;&#10;import newspapercrud.domain.model.NewspaperDTO;&#10;import java.util.List;&#10;import java.util.stream.Collectors;&#10;&#10;public class NewspaperService {&#10;    @Inject&#10;    NewspaperRepository repository;&#10;    @Inject&#10;    NewspaperDtoMapper mapper;&#10;&#10;    public List&lt;NewspaperDTO&gt; getAllNewspapers() {&#10;        return repository.getAll().stream().map(mapper::toDto).collect(Collectors.toList());&#10;    }&#10;&#10;    public NewspaperDTO getNewspaperById(Long id) {&#10;        NewspaperEntity entity = repository.getById(id);&#10;        return entity != null ? mapper.toDto(entity) : null;&#10;    }&#10;&#10;    public void addNewspaper(NewspaperDTO dto) {&#10;        repository.add(new NewspaperEntity(null, dto.getName(), dto.getDescription()));&#10;    }&#10;&#10;    public void updateNewspaper(NewspaperDTO dto) {&#10;        repository.update(new NewspaperEntity(dto.getId(), dto.getName(), dto.getDescription()));&#10;    }&#10;&#10;    public void deleteNewspaper(Long id) {&#10;        repository.delete(id);&#10;    }&#10;}" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/ui/NewspaperUi.java">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/ui/NewspaperUi.java" />
+              <option name="updatedContent" value="package newspapercrud.ui;&#10;&#10;import jakarta.inject.Inject;&#10;import newspapercrud.domain.model.NewspaperDTO;&#10;import newspapercrud.domain.service.NewspaperService;&#10;import java.util.List;&#10;import java.util.Scanner;&#10;&#10;public class NewspaperUi {&#10;    @Inject&#10;    NewspaperService service;&#10;&#10;    public String getAllNewspapers() {&#10;        List&lt;NewspaperDTO&gt; newspapers = service.getAllNewspapers();&#10;        StringBuilder sb = new StringBuilder();&#10;        for (NewspaperDTO n : newspapers) {&#10;            sb.append(&quot;ID: &quot;).append(n.getId())&#10;              .append(&quot;, Name: &quot;).append(n.getName())&#10;              .append(&quot;, Description: &quot;).append(n.getDescription())&#10;              .append(&quot;\n&quot;);&#10;        }&#10;        return sb.toString();&#10;    }&#10;&#10;    public String addNewspaper() {&#10;        Scanner sc = new Scanner(System.in);&#10;        System.out.print(&quot;Enter newspaper name: &quot;);&#10;        String name = sc.nextLine();&#10;        System.out.print(&quot;Enter newspaper description: &quot;);&#10;        String description = sc.nextLine();&#10;        service.addNewspaper(new NewspaperDTO(null, name, description));&#10;        return &quot;Newspaper added successfully.&quot;;&#10;    }&#10;&#10;    public String updateNewspaper() {&#10;        Scanner sc = new Scanner(System.in);&#10;        System.out.print(&quot;Enter newspaper ID to update: &quot;);&#10;        Long id = sc.nextLong();&#10;        sc.nextLine(); // consume newline&#10;        System.out.print(&quot;Enter new name: &quot;);&#10;        String name = sc.nextLine();&#10;        System.out.print(&quot;Enter new description: &quot;);&#10;        String description = sc.nextLine();&#10;        service.updateNewspaper(new NewspaperDTO(id, name, description));&#10;        return &quot;Newspaper updated successfully.&quot;;&#10;    }&#10;&#10;    public String deleteNewspaper() {&#10;        Scanner sc = new Scanner(System.in);&#10;        System.out.print(&quot;Enter newspaper ID to delete: &quot;);&#10;        Long id = sc.nextLong();&#10;        service.deleteNewspaper(id);&#10;        return &quot;Newspaper deleted successfully.&quot;;&#10;    }&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
