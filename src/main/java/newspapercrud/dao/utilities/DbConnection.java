@@ -1,13 +1,17 @@
 package newspapercrud.dao.utilities;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import jakarta.inject.Inject;
 import newspapercrud.utilities.Configuration;
 
+import javax.sql.DataSource;
 import java.sql.*;
 
 public class DbConnection {
 
     private Configuration config;
+    private DataSource hikariDataSource;
 
     /**
      * Opens Database connection
@@ -15,14 +19,33 @@ public class DbConnection {
     @Inject
     public DbConnection(Configuration config) {
         this.config = config;
+        hikariDataSource = getHikariPool();
     }
 
-    public Connection getConnection() throws SQLException {
+    public Connection getConnection() {
+        Connection con=null;
+        try {
+            con = hikariDataSource.getConnection();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
 
-        Connection conn = DriverManager
-                .getConnection(config.getProperty("urlDB"), config.getProperty("user_name"), config.getProperty("password"));
-        System.out.println("Connected to DB");
-        return conn;
+        return con;
+    }
+
+    private DataSource getHikariPool() {
+        HikariConfig hikariConfig = new HikariConfig();
+        hikariConfig.setJdbcUrl(config.getProperty("urlDB"));
+        hikariConfig.setUsername(config.getProperty("user_name"));
+        hikariConfig.setPassword(config.getProperty("password"));
+        hikariConfig.setDriverClassName(config.getProperty("driver"));
+        hikariConfig.setMaximumPoolSize(2);
+
+        hikariConfig.addDataSourceProperty("cachePrepStmts", true);
+        hikariConfig.addDataSourceProperty("prepStmtCacheSize", 250);
+        hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", 2048);
+
+        return new HikariDataSource(hikariConfig);
     }
 
     /**

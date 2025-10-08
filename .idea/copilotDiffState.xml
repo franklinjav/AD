@@ -3,15 +3,6 @@
   <component name="CopilotDiffPersistence">
     <option name="pendingDiffs">
       <map>
-        <entry key="$PROJECT_DIR$/sql/type_inserts.sql">
-          <value>
-            <PendingDiffInfo>
-              <option name="filePath" value="$PROJECT_DIR$/sql/type_inserts.sql" />
-              <option name="originalContent" value="&#10;" />
-              <option name="updatedContent" value="INSERT INTO type (id, name, description) VALUES (1, 'Noticia', 'Artículo de noticias');&#10;INSERT INTO type (id, name, description) VALUES (2, 'Opinión', 'Artículo de opinión');&#10;INSERT INTO type (id, name, description) VALUES (3, 'Entrevista', 'Artículo de entrevista');&#10;-- ...puedes agregar más tipos si lo necesitas..." />
-            </PendingDiffInfo>
-          </value>
-        </entry>
         <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/dao/NewspaperRepository.java">
           <value>
             <PendingDiffInfo>

@@ -983,6 +983,7 @@
       <CollationName>utf8mb4_0900_ai_ci</CollationName>
     </table>
     <column id="305" parent="298" name="id">
+      <AutoIncrement>1</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>int|0s</StoredType>
@@ -1108,7 +1109,7 @@
       <RefColNames>id</RefColNames>
       <RefTableName>reader</RefTableName>
     </foreign-key>
-    <foreign-key id="332" parent="301" name="read_ibfk_2">
+    <foreign-key id="332" parent="301" name="read_article_id_fk">
       <ColNames>article_id</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>article</RefTableName>
@@ -1119,7 +1120,7 @@ article_id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="334" parent="301" name="article_id">
+    <index id="334" parent="301" name="read_article_id_fk">
       <ColNames>article_id</ColNames>
       <Type>btree</Type>
     </index>
