@@ -37,7 +37,8 @@ public class mainManu {
         if(correct) {
             System.out.println("Login Successful");
             while (option != 13) {
-                System.out.println("1. Get all articles\n2. Add article\n3. Updaate article\n4. Delete article\n5. Get all newspapers\n6. Get all readers\n7. Get readers of an article\n8. Get reader by id");
+                System.out.println("1. Get all articles\n2. Add article\n3. Updaate article\n4. Delete article\n5. Get all newspapers\n6. Get all readers\n7. Get readers of an article\n8. Get reader by id\n" +
+                        "9. Add rating to an article\n10. Modify rating of an article\n11. Delete rating of an article\n12. Get all types\n13. Exit");
                 option = sc.nextInt();
                 switch (option) {
                     case 1:

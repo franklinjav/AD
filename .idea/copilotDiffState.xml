@@ -43,14 +43,6 @@
             </PendingDiffInfo>
           </value>
         </entry>
-        <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/domain/model/NewspaperDTO.java">
-          <value>
-            <PendingDiffInfo>
-              <option name="filePath" value="$PROJECT_DIR$/src/main/java/newspapercrud/domain/model/NewspaperDTO.java" />
-              <option name="updatedContent" value="package newspapercrud.domain.model;&#10;&#10;public class NewspaperDTO {&#10;    private Long id;&#10;    private String name;&#10;    private String description;&#10;&#10;    public NewspaperDTO(Long id, String name, String description) {&#10;        this.id = id;&#10;        this.name = name;&#10;        this.description = description;&#10;    }&#10;&#10;    public Long getId() { return id; }&#10;    public String getName() { return name; }&#10;    public String getDescription() { return description; }&#10;}&#10;" />
-            </PendingDiffInfo>
-          </value>
-        </entry>
         <entry key="$PROJECT_DIR$/src/main/java/newspapercrud/domain/service/NewspaperService.java">
           <value>
             <PendingDiffInfo>
